@@ -1,0 +1,223 @@
+---
+title: "MTH6139 Time Series" 
+subtitle: "Coursework 1 -- 231173557" 
+author: "Isabelle Thomas" 
+date: "Spring term 2026" 
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    theme: spacelab 
+    highlight: tango
+---
+ 
+```{r, echo=FALSE}
+# This code will display the QMUL logo at the top right of the page
+# Do not change this code
+htmltools::img(src = knitr::image_uri("images/QMlogo.png"),
+               alt = 'logo',
+               style = 'position:absolute; top:0; right:0; padding:10px; width:20%;')
+```
+
+# Section 1: Introduction
+
+## 1.1 Amazon Stock Prices
+This purpose of this project is to look at changing stock Prices.
+
+In this project, we are looking specifically at Amazon stock prices in 2025 and then  compare with the year 2020.
+
+Amazon is one of the largest companies in the world. 
+
+The aim of this project is to visualise  the trends, identify any patterns and understand what could have influenced the stock trends by looking at charts and statistics to see how the stocks have changed over time. 
+
+![](images/Amazon_logo.webp)
+
+
+# Section 2: Data Description
+
+## 2.1 Data Source
+
+This data was collected from macrotrends.net where you can access by clicking on this link
+[Click here to go to the Macrotrends website](https://www.macrotrends.net/stocks/stock-screener)
+This is daily stock data where the year 2020 and 2025 has been extracted. 
+
+## 2.2 Variables in the dataset
+
+The variables in the dataset include:
+
+date - represents the trading day.
+
+open - represents stock prices at the beginning of the trading day.
+
+high - shows the highest price the stock reached during the day.
+
+low - shows the lowest price the stock reached during the day.
+
+close - represents the stock prices at the end of the trading day.
+
+volume - represents the number of shares traded.
+
+## 2.3 Data
+  
+
+*read.csv("Data/Amazon-data.csv")*
+
+*amazon_data = read.csv("Data/Amazon-data.csv")*
+
+*head(amazon_data)*
+
+*str(amazon_data)*
+
+*summary(amazon_data)*
+
+*names(amazon_data)*
+
+
+### 2.3.1 Functions
+
+**head()** - This function shows the first few points of the dataset. Each row of the dataset represent the stock trends for each day. This includes values for opening price, closing price, lowest price and highest price and then the volume of the stock.  
+
+**str()** - This function shows that there are 300 observations with 6 variables. This includes one character variable(date) and 5 numeric variables. 
+
+**summary()** - This function shows the descriptive statistics for each variable.
+
+**names()** - This function confirms the dataset contains the expected variables.
+
+# Section 3 - Data Analysis
+
+## 3.1 Summary statistics
+The statistics show that the Amazon's stock prices vary over a wide range. 
+
+For this project, the date and the close value are being observed. The average closing price is roughly 218.5 with values ranging from 167.3 to 254.0. This suggests that the stock experienced both lower and higher periods during the year.
+
+Close value:
+Minimum = 167.3
+
+Median = 222.1
+
+Mean = 218.5
+
+Maximum = 254.0
+
+1st Quartile = 208.4
+
+3rd Quartile = 231.0
+
+# Section 4 - Code for Graph
+
+
+
+*amazon_dataframe=data.frame(*
+
+*ds = as.Date(amazon_data$date),*
+    
+*y  = amazon_data$close*
+    
+*)*
+
+ 
+This section of the code creates a new dataset called **amazon_dataframe**. 
+
+This would create a new table of data.
+
+The date column in amazon_data will be converted into the proper date format and it will be renamed to **ds** which is required by the prophet function.
+
+The last line selects the closing price from amazon_data and then renames it to **y**.
+
+
+*store=prophet(amazon_dataframe)*
+
+
+This line creates the prophet model using the dataset
+The function prophet learns the trends in the stock price over time and then the result is stored in **store**. 
+
+
+
+*future_predictions=make_future_dataframe(store, 30)*
+
+*prediction=predict(store, future_predictions)*
+
+*plot(store, prediction)*
+
+
+This section of the code creates a new set of dates for the model to make predictions on.
+
+**future_predictions** takes the model **store** and adds 30  days to the dataset. 
+
+This includes the original dates and the future dates. 
+This then creates a graph of the results with the addition of the future stock prices.
+
+# Section 5 - Results
+![](images/Rplot.png)
+![](images/Rplot_2.png)
+
+## 5.1 Trend Component
+
+The axis labelled **ds** represents the time as it shows the progression of dates.
+
+The y-axis is the trend, which helps visualise the underlying trend in the stock price. 
+
+This a smooth version of the data with the short-term fluctuations removed. So it shows the general direction of stock price.
+
+This shows that the trend of the stock prices decreases in the beginning, reaches the lowest point during the middle, and then increases towards the end. 
+
+This suggests Amazon's stock price experienced an initial decline which was then followed by a recovery. 
+
+## 5.2 Yearly Component
+The x-axis represents the closing position within the year, It shows how the stock price behaves at different points in the year. 
+
+The y-axis represents the yearly patterns on the stock. 
+The graph shows multiple increases and decreases over the year but it has no clear pattern. 
+
+This suggests that there is no strong seasonality in Amazon's stock price. The changes are likely to be caused by short-term impacts rather than consistent yearly patterns. 
+
+
+## 5.3 Forecast plot
+The x-axis represents time, showing the dates from the dataset as well as the future predictions.
+The y-axis is the stock prices. 
+
+The black dots represent the actual observed stock prices.
+
+The blue line represents the predicted value generated by the model.
+
+The light blue shaded area represents the uncertainty range of the predictions
+
+The blue line after the last black dot represents the future predictions. 
+
+The model follows the general pattern of the stock price data.
+
+However, the sharp increases and decreases suggest the stock is highly volatile as it changes frequently. 
+
+This means future predictions are not exact and can vary. 
+
+# section 6 - Comparisons
+
+
+![](images/Rplot_3.png)
+
+
+
+This is the forecast plot for 2020.
+
+Some of the key differences include;
+
+**Volatility**: The 2020 graph is much wider spread as the points go from 90-175 whereas in 2025, the points are more concentrated around 200-240. So there are more extreme movements in 2020.
+
+**Price Level**: The prices are generally lower in 2020 compared to 2025. This means that Amazon stock increased in value over time. 
+
+**Stability**: In 2020, it is more irregular with sharp spikes and drops whereas in 2025, it still fluctuates but it is slightly more stable. 
+
+**Structure**: Both the years 2020 and 2025 have no clear smooth pattern. They both have no strong seasonality, but 2020 looks more scattered. 
+
+
+
+# Section 7 - Conclusion
+
+The project analysed Amazon's stock prices in 2025 and compared them with the data from 2020 to identify trends, patterns and overall behaviour. 
+
+Amazon's stock prices have generally increased over time with 2025 having higher average prices compared to previous years like 2020. 
+
+The analysis show that the stock is highly volatile with lots of frequent short-term fluctuations.
+The prophet model suggests a general trend but very little evidence of seasonality, suggesting its impacted more by short term trends. 
+
+Overall,it shows while Amazon's stock has grown value over time, it remains unpredictble in the short-term. 
